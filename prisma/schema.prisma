@@ -1,0 +1,5 @@
+model AuthSession {
+    id String
+    matricul Int
+    
+}
