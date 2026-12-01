@@ -4,6 +4,8 @@ import helmet from "helmet";
 import swaggerUi from "swagger-ui-express";
 import { swaggerSpec } from "./config/swagger.js";
 
+import authRoutes from "./modules/auth/auth.routes.js";
+
 const app = express();
 
 app.use(helmet());
@@ -55,5 +57,7 @@ app.get("/health", (_req, res) => {
     service: "mon-sdis85-api",
   });
 });
+
+app.use("/api/auth", authRoutes);
 
 export default app;
