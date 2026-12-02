@@ -151,3 +151,19 @@ vite.config.ts.timestamp-*
 .vscode/
 
 src/config/certificates/*.crt
+
+/src/generated/prisma
+
+# Outils IA / assistants de code
+/.claude/
+CLAUDE.local.md
+/.windsurf/
+.windsurfrules
+/.cursor/
+.cursorrules
+/.codeium/
+/.continue/
+/.aider*
+/.copilot/
+/.github/copilot-instructions.md
+/.agents/
