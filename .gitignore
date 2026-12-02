@@ -150,4 +150,4 @@ vite.config.ts.timestamp-*
 
 .vscode/
 
-src/config/certificates/*.crt
+*.crt
