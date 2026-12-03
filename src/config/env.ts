@@ -52,6 +52,17 @@ export const env = {
   nodeEnv: process.env.NODE_ENV ?? "development",
   port: numberEnv("PORT", 3000),
 
+  database: {
+    host:requiredEnv("DB_HOST"),
+    port: numberEnv("DB_PORT", 3306),
+
+    name:requiredEnv("DB_NAME"),
+    user:requiredEnv("DB_USER"),
+    password:requiredEnv("DB_PASSWORD"),
+    
+    shadowname:requiredEnv("DB_SHADOW_NAME"),
+  },
+
   ldap: {
     urls: listEnvUrl("LDAP_URLS"),
     baseDn: requiredEnv("LDAP_BASE_DN"),

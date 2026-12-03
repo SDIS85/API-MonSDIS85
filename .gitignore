@@ -69,6 +69,7 @@ web_modules/
 .env
 .env.*
 !.env.example
+*.json
 
 # parcel-bundler cache (https://parceljs.org/)
 .cache
@@ -150,4 +151,22 @@ vite.config.ts.timestamp-*
 
 .vscode/
 
+src/config/certificates/*.crt
+
+/src/generated/prisma
+
+# Outils IA / assistants de code
+/.claude/
+CLAUDE.local.md
+/.windsurf/
+.windsurfrules
+/.cursor/
+.cursorrules
+/.codeium/
+/.continue/
+/.aider*
+/.copilot/
+/.github/copilot-instructions.md
+/.agents/
+skills-lock.json
 *.crt
