@@ -53,14 +53,20 @@ export const env = {
   port: numberEnv("PORT", 3000),
 
   database: {
-    host:requiredEnv("DB_HOST"),
+    host: requiredEnv("DB_HOST"),
     port: numberEnv("DB_PORT", 3306),
 
-    name:requiredEnv("DB_NAME"),
-    user:requiredEnv("DB_USER"),
-    password:requiredEnv("DB_PASSWORD"),
-    
-    shadowname:requiredEnv("DB_SHADOW_NAME"),
+    name: requiredEnv("DB_NAME"),
+    user: requiredEnv("DB_USER"),
+    password: requiredEnv("DB_PASSWORD"),
+
+    //shadowname: requiredEnv("DB_SHADOW_NAME"),
+  },
+
+  jwt: {
+    secret: requiredEnv("JWT_SECRET"),
+    accessTokenTtlSeconds: numberEnv("JWT_ACCESS_TOKEN_TTL_SECONDS", 900),
+    refreshTokenTtlDays: numberEnv("REFRESH_TOKEN_TTL_DAYS", 30),
   },
 
   ldap: {
