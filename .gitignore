@@ -168,4 +168,5 @@ CLAUDE.local.md
 /.copilot/
 /.github/copilot-instructions.md
 /.agents/
+skills-lock.json
 *.crt
