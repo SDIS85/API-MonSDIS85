@@ -19,7 +19,7 @@ export interface LdapUser {
 export class LdapAuthenticationError extends Error {
   constructor(message = "Identifiants incorrects") {
     super(message);
-    this.name = "LdapAuthenticationError";
+    this.name = "LdapAuthenticationError";  
   }
 }
 
