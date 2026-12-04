@@ -66,7 +66,7 @@ export const env = {
   jwt: {
     secret: requiredEnv("JWT_SECRET"),
     accessTokenTtlSeconds: numberEnv("JWT_ACCESS_TOKEN_TTL_SECONDS", 900),
-    refreshTokenTtlDays: numberEnv("REFRESH_TOKEN_TTL_DAYS", 30),
+    refreshTokenTtlDays: numberEnv("REFRESH_TOKEN_TTL_DAYS", 90),
   },
 
   ldap: {

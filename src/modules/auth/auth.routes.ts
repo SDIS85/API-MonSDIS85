@@ -1,6 +1,7 @@
 import { Router } from "express";
 
 import { authController } from "./auth.controller.js";
+import { requireAuth } from "../../middlewares/requireAuth.js";
 
 const router = Router();
 
@@ -45,6 +46,8 @@ router.post(
   authController.login,
 );
 
-// router.post("/logout", authController.logout);
+router.post("/refresh", authController.refresh);
+router.post("/logout", authController.logout);
+router.put("/session/device-key", requireAuth, authController.updateDeviceKey);
 
 export default router;
