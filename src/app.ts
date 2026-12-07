@@ -6,16 +6,16 @@ import { swaggerSpec } from "./config/swagger.js";
 
 import authRoutes from "./modules/auth/auth.routes.js";
 
+// A SUPPRIMER
+import { requestLogger } from "./middlewares/requestLogger.js";
+
 const app = express();
 
 app.use(helmet());
 app.use(cors());
 app.use(express.json());
 
-// app.use((req, _res, next) => {
-//   console.log(`${req.method} ${req.originalUrl}`);
-//   next();
-// });
+app.use(requestLogger);
 
 // Swagger
 app.use(
