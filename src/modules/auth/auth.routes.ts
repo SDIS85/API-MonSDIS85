@@ -167,4 +167,38 @@ router.post("/logout", authController.logout);
  */
 router.put("/session/device-key", requireAuth, authController.updateDeviceKey);
 
+/**
+ * @openapi
+ * /api/auth/verify:
+ *   post:
+ *     tags:
+ *       - Auth
+ *     summary: Vérification de session
+ *     description: Vérifie que le refresh token stocké sur l'appareil correspond à une session active en base. Ne fait pas tourner le token.
+ *     operationId: verify
+ *     security: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/RefreshTokenRequest'
+ *     responses:
+ *       202:
+ *         description: Session valide
+ *       400:
+ *         description: Refresh token manquant
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       401:
+ *         description: Refresh token invalide, révoqué ou expiré
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ */
+router.post("/verify", authController.verify);
+
 export default router;

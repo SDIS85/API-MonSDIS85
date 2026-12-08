@@ -107,9 +107,34 @@ async function updateDeviceKey(
   }
 }
 
+// POST /api/auth/verify
+async function verify(
+  req: Request<unknown, unknown, RefreshTokenRequestBody>,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const refreshToken = readString(req.body.refreshToken);
+    if (!refreshToken) {
+      res.status(400).json({ message: "Refresh token requis." });
+      return;
+    }
+
+    await authService.verifyAuth(refreshToken);
+    res.status(202).end();
+  } catch (error) {
+    if (error instanceof InvalidTokenError) {
+      res.status(401).json({ message: error.message });
+      return;
+    }
+    next(error);
+  }
+}
+
 export const authController = {
   login,
   refresh,
   logout,
   updateDeviceKey,
+  verify,
 };

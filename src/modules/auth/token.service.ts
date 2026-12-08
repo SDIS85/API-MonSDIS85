@@ -18,13 +18,13 @@ export interface AccessTokenPayload {
 }
 
 export interface TokenPair {
-    accessToken: string;
-    refreshToken: string;
+    accessToken: string;  // token d'access
+    refreshToken: string; // token de refresh
 }
 
 export interface DeviceInfo {
     deviceKey: string; // token FCM
-    deviceName?: string;
+    deviceName?: string; // nom du device
 }
 
 export class InvalidTokenError extends Error {
@@ -122,6 +122,24 @@ async function rotateRefreshToken(refreshToken: string): Promise<TokenPair> {
     };
 }
 
+// Vérifie qu'un refresh token correspond à une session active, sans le faire tourner.
+async function verifyRefreshToken(refreshToken: string): Promise<AccessTokenPayload> {
+    const session = await prisma.authSession.findFirst({
+        where: {
+            refreshTokenHash: hashToken(refreshToken),
+            revokedAt: null,
+            expiresAt: { gt: new Date() },
+        },
+        select: { id: true, matricul: true },
+    });
+
+    if (!session) {
+        throw new InvalidTokenError();
+    }
+
+    return { sid: session.id, sub: session.matricul };
+}
+
 async function revokeSession(refreshToken: string): Promise<void> {
     await prisma.authSession.updateMany({
         where: { refreshTokenHash: hashToken(refreshToken), revokedAt: null },
@@ -150,4 +168,5 @@ export const tokenService = {
     revokeSession,
     revokeAllSessions,
     updateDeviceKey,
+    verifyRefreshToken,
 };

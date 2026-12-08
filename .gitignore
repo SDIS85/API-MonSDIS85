@@ -169,4 +169,3 @@ CLAUDE.local.md
 /.agents/
 skills-lock.json
 *.crt
-src/middlewares/requestLogger.ts

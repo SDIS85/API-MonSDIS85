@@ -46,7 +46,7 @@ async function syncAgent(user: AuthenticatedUser): Promise<void> {
   });
 }
 
-// Ce fichier orchestre l'authentification
+// Cette fonction orchestre l'authentification
 async function login(username: string, password: string, device: DeviceInfo): Promise<LoginResult> {
 
   const ldapUser = await ldapService.authenticate(username, password);
@@ -70,6 +70,10 @@ async function updateDeviceKey(sessionId: number, deviceKey: string): Promise<vo
   await tokenService.updateDeviceKey(sessionId, deviceKey);
 }
 
+async function verifyAuth(refreshToken: string) {
+  await tokenService.verifyRefreshToken(refreshToken);
+}
+
 async function getCurrentAgent(matricul: string) {
   return prisma.agent.findUnique({
     where: { matricul: matricul },
@@ -83,4 +87,5 @@ export const authService = {
   logout,
   updateDeviceKey,
   getCurrentAgent,
+  verifyAuth,
 };
