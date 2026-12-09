@@ -7,8 +7,8 @@ import { prisma } from "../../lib/prisma.js";
 
 // ----------------------------
 
-const JWT_ALGORITHM = "HS256";
-const MS_PER_DAY = 24 * 60 * 60 * 1000;
+const JWT_ALGORITHM = env.jwt.jwt_algorithm;
+const MS_PER_DAY = env.jwt.ms_per_day;
 
 // -----------------------------
 
