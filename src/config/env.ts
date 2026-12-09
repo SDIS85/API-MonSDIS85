@@ -1,3 +1,5 @@
+import type { Algorithm } from "jsonwebtoken";
+
 const requiredEnv = (name: string): string => {
   const value = process.env[name];
 
@@ -48,19 +50,36 @@ const listEnvUrl = (name: string): string[] => {
     .filter(Boolean);
 };
 
+const jwtAlgorithmEnv = (name: string): Algorithm => {
+  const ALLOWED_JWT_ALGORITHMS: Algorithm[] = ["HS256", "HS384", "HS512", "RS256", "RS384", "RS512", "ES256", "ES384", "ES512", "PS256", "PS384", "PS512", "none"];
+  const value = requiredEnv(name) as Algorithm;
+  if (!ALLOWED_JWT_ALGORITHMS.includes(value)) {
+    throw new Error(`${name} invalide : "${value}". Valeurs acceptées : ${ALLOWED_JWT_ALGORITHMS.join(", ")}`);
+  }
+  return value;
+};
+
 export const env = {
   nodeEnv: process.env.NODE_ENV ?? "development",
   port: numberEnv("PORT", 3000),
 
   database: {
-    host:requiredEnv("DB_HOST"),
+    host: requiredEnv("DB_HOST"),
     port: numberEnv("DB_PORT", 3306),
 
-    name:requiredEnv("DB_NAME"),
-    user:requiredEnv("DB_USER"),
-    password:requiredEnv("DB_PASSWORD"),
-    
-    shadowname:requiredEnv("DB_SHADOW_NAME"),
+    name: requiredEnv("DB_NAME"),
+    user: requiredEnv("DB_USER"),
+    password: requiredEnv("DB_PASSWORD"),
+
+    //shadowname: requiredEnv("DB_SHADOW_NAME"),
+  },
+
+  jwt: {
+    secret: requiredEnv("JWT_SECRET"),
+    accessTokenTtlSeconds: numberEnv("JWT_ACCESS_TOKEN_TTL_SECONDS", 900),
+    refreshTokenTtlDays: numberEnv("REFRESH_TOKEN_TTL_DAYS", 90),
+    jwt_algorithm: jwtAlgorithmEnv("JWT_ALGORITHM"),
+    ms_per_day: numberEnv("MS_PER_DAY", 24 * 60 * 60 * 1000)
   },
 
   ldap: {
