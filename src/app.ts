@@ -4,6 +4,8 @@ import helmet from "helmet";
 import swaggerUi from "swagger-ui-express";
 import { swaggerSpec } from "./config/swagger.js";
 
+import { errorMiddleware } from "./middlewares/error.middleware.js";
+import { notFoundMiddleware } from "./middlewares/notFound.middleware.js";
 import authRoutes from "./modules/auth/auth.routes.js";
 
 const app = express();
@@ -59,5 +61,9 @@ app.get("/health", (_req, res) => {
 });
 
 app.use("/api/auth", authRoutes);
+
+app.use(notFoundMiddleware);
+
+app.use(errorMiddleware);
 
 export default app;

@@ -1,9 +1,8 @@
-import fs from "node:fs";
-
 import { Client, InvalidCredentialsError, type Entry } from "ldapts";
 
 import { env } from "../../config/env.js";
 import { connectLdap, createLdapClient } from "../../config/ldap.js";
+import { AppError } from "../../errors/AppError.js";
 
 export interface LdapUser {
   dn: string;
@@ -16,23 +15,23 @@ export interface LdapUser {
   memberOf: string[];
 }
 
-export class LdapAuthenticationError extends Error {
+export class LdapAuthenticationError extends AppError {
   constructor(message = "Identifiants incorrects") {
-    super(message);
-    this.name = "LdapAuthenticationError";  
+    super(400, "INVALID_CREDENTIALS", message);
+    this.name = "LdapAuthenticationError";
   }
 }
 
-export class LdapAuthorizationError extends Error {
+export class LdapAuthorizationError extends AppError {
   constructor(message = "Utilisateur non autorisé") {
-    super(message);
+    super(403, "FORBIDDEN", message);
     this.name = "LdapAuthorizationError";
   }
 }
 
-export class LdapUnavailableError extends Error {
+export class LdapUnavailableError extends AppError {
   constructor(message = "Service LDAP indisponible") {
-    super(message);
+    super(503, "LDAP_UNAVAILABLE", message);
     this.name = "LdapUnavailableError";
   }
 }
@@ -103,14 +102,12 @@ function mapLdapEntry(entry: Entry, memberOf: string[] = []): LdapUser {
   };
 }
 
-
 // Recherche un utilisateur dans Active Directory.
 async function findUserWithClient(
   client: Client,
   username: string,
 ): Promise<LdapUser | null> {
   const filter = buildUserFilter(username);
-
 
   // Effectuer une recherche dans env.ldap.baseDn.
   const { searchEntries } = await client.search(env.ldap.baseDn, {
@@ -129,7 +126,7 @@ async function findUserWithClient(
     sizeLimit: 2,
   });
 
-  if(searchEntries.length >1){
+  if (searchEntries.length > 1) {
     console.log("Plusieurs utilisateurs trouvés");
     return null;
   }
@@ -156,10 +153,9 @@ async function findUserWithClient(
   if (!user.registrationNumber) {
     console.log("Utilisateur trouvé mais sans matricule");
     return null;
-  };
+  }
 
   return user;
-
 }
 
 // Vérifie que l'utilisateur appartient à l'un des groupes LDAP autorisés.
@@ -169,10 +165,14 @@ function isAllowedUser(user: LdapUser): boolean {
   }
 
   // comparer user.memberOf avec env.ldap.allowedGroups
-  const allowedGroups = env.ldap.allowedGroups.map((group) => group.toLowerCase());
+  const allowedGroups = env.ldap.allowedGroups.map((group) =>
+    group.toLowerCase(),
+  );
 
   // retourner true si au moins un groupe correspond
-  return user.memberOf.some((group) => allowedGroups.includes(group.toLowerCase()));
+  return user.memberOf.some((group) =>
+    allowedGroups.includes(group.toLowerCase()),
+  );
 }
 
 // Récupère tous les groupes Active Directory auxquels appartient l'utilisateur
@@ -180,7 +180,6 @@ async function getTransitiveGroups(
   client: Client,
   userDn: string,
 ): Promise<string[]> {
-
   // - échapper userDn avec escapeLdapFilterValue()
   const escapedDn = escapeLdapFilterValue(userDn);
 
@@ -193,13 +192,12 @@ async function getTransitiveGroups(
   const { searchEntries } = await client.search(env.ldap.baseDn, {
     scope: "sub",
     filter,
-    attributes: [
-      "distinguishedName",
-    ],
+    attributes: ["distinguishedName"],
   });
 
-  return searchEntries.map((entry) => String(entry.distinguishedName ?? "")).filter(Boolean);
-
+  return searchEntries
+    .map((entry) => String(entry.distinguishedName ?? ""))
+    .filter(Boolean);
 }
 
 // Tente d'authentifier l'utilisateur sur un serveur LDAP précis.
@@ -207,25 +205,16 @@ async function authenticateOnServer(
   username: string,
   password: string,
 ): Promise<LdapUser> {
-
   // créer un PREMIER client LDAP
   const { client: serviceClient, url } = await connectLdap();
 
   try {
-
     // rechercher l'utilisateur avec findUserWithClient()
     const user = await findUserWithClient(serviceClient, username);
 
     // si l'utilisateur n'existe pas :
     if (!user) {
-      console.log("L'utilisateur n'existe pas");
       throw new LdapAuthenticationError();
-    }
-
-    // vérifier ses groupes avec isAllowedUser()
-    if (!isAllowedUser(user)) {
-      console.log("L'utilisateur n'est pas dans un groupe autorisé")
-      throw new LdapAuthorizationError();
     }
 
     // créer un SECOND client LDAP
@@ -237,19 +226,23 @@ async function authenticateOnServer(
       //    lancer LdapAuthenticationError
     } catch (error) {
       if (error instanceof InvalidCredentialsError) {
-        console.log("Mot de passe refusé par l'AD");
         throw new LdapAuthenticationError();
       }
       throw error;
     } finally {
       await userClient.unbind().catch(() => undefined);
     }
+
+    // vérifier ses groupes avec isAllowedUser()
+    if (!isAllowedUser(user)) {
+      throw new LdapAuthorizationError();
+    }
+
     // retourner le LdapUser
     return user;
   } finally {
     await serviceClient.unbind().catch(() => undefined);
   }
-
 }
 
 /**
@@ -272,13 +265,18 @@ async function authenticate(
   //   d'une erreur technique / serveur indisponible
   try {
     // - appeler authenticateOnServer() pour chaque serveur
-    return await authenticateOnServer(username, password)
-
+    return await authenticateOnServer(username, password);
   } catch (error) {
-    if (error instanceof LdapAuthenticationError || error instanceof LdapAuthorizationError) {
+    if (
+      error instanceof LdapAuthenticationError ||
+      error instanceof LdapAuthorizationError
+    ) {
       throw error;
     }
-    console.log("Serveur LDAP indisponible :", error);
+
+    if (env.nodeEnv === "development") {
+      console.error("[LDAP ERROR]", error);
+    }
   }
 
   // - si aucun serveur ne fonctionne :

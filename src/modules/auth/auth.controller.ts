@@ -1,5 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
 
+import { AppError } from "../../errors/AppError.js";
 import { authService } from "./auth.service.js";
 
 interface LoginRequestBody {
@@ -7,25 +8,30 @@ interface LoginRequestBody {
   password?: string;
 }
 
-// Contrôleur d'authentification.
 async function login(
   req: Request<unknown, unknown, LoginRequestBody>,
   res: Response,
   next: NextFunction,
 ): Promise<void> {
   try {
-    const { username, password } = req.body;
-    if (!username || !password) {
-      res.status(400).json({
-        message: "Identifiant et mot de passe requis.",
-      });
-      return;
+    const { username, password } = req.body ?? {};
+
+    if (
+      typeof username !== "string" ||
+      username.trim().length === 0 ||
+      typeof password !== "string" ||
+      password.length === 0
+    ) {
+      throw new AppError(
+        400,
+        "VALIDATION_ERROR",
+        "Identifiant et mot de passe requis.",
+      );
     }
-    const cleanUsername = username.trim();
-    const result = await authService.login(cleanUsername, password);
 
-    res.status(200).json(result)
+    const result = await authService.login(username.trim(), password);
 
+    res.status(200).json(result);
   } catch (error) {
     next(error);
   }
@@ -33,5 +39,4 @@ async function login(
 
 export const authController = {
   login,
-
 };
