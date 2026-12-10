@@ -30,21 +30,20 @@ async function login(
   next: NextFunction,
 ): Promise<void> {
   try {
-    const { username, password, deviceKey, deviceName } = req.body ?? {};
+    const username = readString(req.body?.username);
+    const password = typeof req.body?.password === "string" ? req.body.password : null;
+    const deviceKey = readString(req.body?.deviceKey);
+    const deviceName = readString(req.body?.deviceName) ?? undefined;
 
-    if (
-      typeof username !== "string" ||
-      username.trim().length === 0 ||
-      typeof password !== "string" ||
-      password.length === 0
-    ) {
+    if (!username || !password || !deviceKey) {
       throw new AppError(
         400,
         "VALIDATION_ERROR",
-        "Identifiant et mot de passe requis.",
+        "Identifiant, mot de passe et clé requis.",
       );
     }
-    const result = await authService.login(username, password, deviceKey, deviceName);
+
+    const result = await authService.login(username, password, { deviceKey, deviceName });
     res.status(200).json(result);
   } catch (error) {
     next(error);
@@ -60,16 +59,22 @@ async function refresh(
   try {
     const refreshToken = readString(req.body.refreshToken);
     if (!refreshToken) {
-      res.status(400).json({ message: "Refresh token requis." });
-      return;
+      throw new AppError(
+        400,
+        "REFRESH_TOKEN_MISSING",
+        "Refresh token requis."
+      );
     }
 
     const tokens = await authService.refresh(refreshToken);
     res.status(200).json(tokens);
   } catch (error) {
     if (error instanceof InvalidTokenError) {
-      res.status(401).json({ message: error.message });
-      return;
+      throw new AppError(
+        401,
+        "REFRESH_TOKEN_ERROR",
+        "Erreur de Token"
+      );
     }
     next(error);
   }
@@ -84,16 +89,22 @@ async function verify(
   try {
     const refreshToken = readString(req.body.refreshToken);
     if (!refreshToken) {
-      res.status(400).json({ message: "Refresh token requis." });
-      return;
+      throw new AppError(
+        400,
+        "REFRESH_TOKEN_MISSING",
+        "Refresh token requis."
+      );
     }
 
     await authService.verifyAuth(refreshToken);
     res.status(202).end();
   } catch (error) {
-    if (error instanceof InvalidTokenError) {
-      res.status(401).json({ message: error.message });
-      return;
+    if (error instanceof InvalidTokenError) { 
+      throw new AppError(
+        401,
+        "REFRESH_TOKEN_ERROR",
+        "Erreur de Token"
+      );
     }
     next(error);
   }
@@ -125,8 +136,11 @@ async function updateDeviceKey(
   try {
     const deviceKey = readString(req.body.deviceKey);
     if (!deviceKey) {
-      res.status(400).json({ message: "clé invalide." });
-      return;
+      throw new AppError(
+        400,
+        "DEVICE_KEY_MISSING",
+        "Clé d'appareil manquante"
+      );
     }
     await authService.updateDeviceKey(res.locals.sessionId, deviceKey);
     res.status(204).end();
