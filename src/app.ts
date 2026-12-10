@@ -3,16 +3,25 @@ import express from "express";
 import helmet from "helmet";
 import swaggerUi from "swagger-ui-express";
 import { swaggerSpec } from "./config/swagger.js";
+import "dotenv/config";
 
 import { errorMiddleware } from "./middlewares/error.middleware.js";
 import { notFoundMiddleware } from "./middlewares/notFound.middleware.js";
 import authRoutes from "./modules/auth/auth.routes.js";
+
+// A SUPPRIMER
+import { requestLogger } from "./middlewares/requestLogger.js";
+import { env } from "./config/env.js";
 
 const app = express();
 
 app.use(helmet());
 app.use(cors());
 app.use(express.json());
+
+if (env.nodeEnv == 'development') {
+  app.use(requestLogger);
+}
 
 // Swagger
 app.use(
